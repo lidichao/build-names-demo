@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>儿童识字小报生成器 - 演示版</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .demo-banner {
+            background: #ff9800;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+        .disabled-btn {
+            background: #ccc !important;
+            cursor: not-allowed !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎨 儿童识字小报生成器</h1>
+            <p class="subtitle">AI 助力，让识字更有趣！</p>
+        </header>
+
+        <div class="demo-banner">
+            <strong>📌 演示模式</strong> - 这只是界面展示，需要配置后端才能生成图片
+        </div>
+
+        <main>
+            <form id="generateForm" class="form-container">
+                <div class="form-group">
+                    <label for="themeSelect">选择主题</label>
+                    <select id="themeSelect" class="theme-select">
+                        <option value="">-- 请选择主题 --</option>
+                        <option value="超市">🛒 超市</option>
+                        <option value="医院">🏥 医院</option>
+                        <option value="公园">🌳 公园</option>
+                        <option value="学校">🏫 学校</option>
+                        <option value="动物园">🐾 动物园</option>
+                        <option value="家">🏠 家</option>
+                        <option value="餐厅">🍽️ 餐厅</option>
+                        <option value="交通">🚗 交通</option>
+                        <option value="海洋">🌊 海洋</option>
+                        <option value="农场">🚜 农场</option>
+                        <option value="图书馆">📚 图书馆</option>
+                        <option value="custom">🎯 自定义主题</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="customThemeGroup" style="display: none;">
+                    <label for="customTheme">自定义主题</label>
+                    <input type="text" id="customTheme" placeholder="例如：博物馆、图书馆、火车站等">
+                </div>
+
+                <div class="form-group">
+                    <label for="title">小报标题</label>
+                    <input type="text" id="title" placeholder="例如：《走进超市》《快乐医院》" required>
+                </div>
+
+                <button type="submit" class="generate-btn disabled-btn" disabled>
+                    <span class="btn-text">⚠️ 需要配置后端服务</span>
+                </button>
+            </form>
+
+            <div class="result-section" style="display: block;">
+                <h2>预览词汇示例</h2>
+                <div id="wordPreview" style="padding: 20px; background: #f8f9fa; border-radius: 10px;">
+                    <p>请选择主题和标题，这里会显示对应的汉字词汇列表</p>
+                </div>
+            </div>
+
+            <div class="instructions" style="margin-top: 30px; padding: 20px; background: #e3f2fd; border-radius: 10px;">
+                <h3>📖 如何启用完整功能？</h3>
+                <ol style="text-align: left; margin-top: 15px;">
+                    <li>确保已安装 Node.js (从 <a href="https://nodejs.org" target="_blank">nodejs.org</a> 下载)</li>
+                    <li>配置 Nano Banana Pro API Key</li>
+                    <li>运行后端服务器</li>
+                    <li>访问 http://localhost:3000</li>
+                </ol>
+            </div>
+        </main>
+
+        <footer>
+            <p> powered by Nano Banana Pro AI | 专为儿童教育设计</p>
+        </footer>
+    </div>
+
+    <script>
+        // 简单的词汇预览功能
+        const themeWords = {
+            '超市': '收银员、货架、购物车、苹果、牛奶、面包、鸡蛋、水果、蔬菜、电话、冰箱、出口、入口、灯、墙',
+            '医院': '医生、护士、病床、体温计、口罩、药、茶、棉球、床单、医院、走廊、灯光、椅子、桌子、洗手液',
+            '公园': '花坛、秋千、跷跷板、长椅、小路、花、树、鸟、蝴蝶、小鸟、水池、草、叶子、太阳、云',
+            '学校': '老师、讲台、黑板、桌椅、图书馆、书、笔、本子、文具盒、桌子、椅子、水杯、书包、教室、窗',
+            '动物园': '猴子、大象、老虎、熊猫、长颈鹿、小鸟、鱼、花、树、草、水、石头、果子、笼子、牌子',
+            '家': '爸爸、妈妈、沙发、床、桌子、电视、电话、书、玩具、椅子、杯子、碗、筷子、门、窗',
+            '餐厅': '餐厅、服务员、厨师、餐桌、菜单、碗、筷子、盘子、杯子、玩具、椅子、药丸、菜、灯、墙',
+            '交通': '汽车、公共汽车、出租车、地铁、交通灯、路、桥、站、门票、司机、路口、包含、标志、天气、时间',
+            '海洋': '海、海豚、鲸鱼、海龟、鲨鱼、鱼、虾、螃蟹、海星、珊瑚、海草、贝壳、船、浪、水底',
+            '农场': '农场、农民、仓库、拖拉机、田地、牛、鸡、猪、羊、谷、稻、菜、果、房子、围墙',
+            '图书馆': '图书馆、管理员、书架、阅览室、借书台、书、报纸、杂志、电脑、桌子、椅子、灯、笔、安静、墙'
+        };
+
+        const themeSelect = document.getElementById('themeSelect');
+        const customThemeGroup = document.getElementById('customThemeGroup');
+        const titleInput = document.getElementById('title');
+        const wordPreview = document.getElementById('wordPreview');
+
+        themeSelect.addEventListener('change', (e) => {
+            if (e.target.value === 'custom') {
+                customThemeGroup.style.display = 'block';
+            } else {
+                customThemeGroup.style.display = 'none';
+                updateWordPreview(e.target.value);
+            }
+        });
+
+        function updateWordPreview(theme) {
+            if (theme && themeWords[theme]) {
+                const words = themeWords[theme];
+                const wordList = words.split('、').map(w => w.trim());
+
+                let html = `<h3>主题：${theme}</h3><h4>包含的汉字词汇：</h4><ul>`;
+                wordList.forEach(word => {
+                    html += `<li>${word}</li>`;
+                });
+                html += '</ul>';
+                html += '<p style="margin-top: 15px;"><strong>提示：</strong>配置后端后，每个词汇都会配有拼音标注</p>';
+
+                wordPreview.innerHTML = html;
+            } else {
+                wordPreview.innerHTML = '<p>请选择主题和标题，这里会显示对应的汉字词汇列表</p>';
+            }
+        }
+
+        // 禁用表单提交
+        document.getElementById('generateForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('这是演示版本，需要配置后端服务才能生成图片\n\n请按照页面说明配置完整版本');
+        });
+    </script>
+</body>
+</html>

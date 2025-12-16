@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>儿童识字小报生成器 - 完整版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .main-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 10px;
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .theme-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .theme-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .theme-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .theme-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .theme-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .word-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .word-list li {
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .word-list li:last-child {
+            border-bottom: none;
+        }
+
+        .chinese {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .pinyin {
+            color: #666;
+            margin-left: 5px;
+            font-style: italic;
+        }
+
+        .instructions {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .instructions h3 {
+            color: #1976d2;
+            margin-bottom: 10px;
+        }
+
+        .instructions ol {
+            margin-left: 20px;
+        }
+
+        .instructions li {
+            margin: 10px 0;
+        }
+
+        .note {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 30px;
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2rem;
+            }
+
+            .theme-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎨 儿童识字小报生成器</h1>
+            <p>AI 助力，让识字更有趣！</p>
+        </header>
+
+        <div class="main-content">
+            <div class="section">
+                <h2>📚 主题词汇库</h2>
+                <p>以下是各主题包含的汉字词汇，每个词都配有拼音标注：</p>
+
+                <div class="theme-grid" id="themeGrid">
+                    <!-- 动态生成主题卡片 -->
+                </div>
+            </div>
+
+            <div class="instructions">
+                <h3>🚀 如何生成识字小报？</h3>
+                <ol>
+                    <li><strong>安装 Node.js</strong>：从 <a href="https://nodejs.org" target="_blank">nodejs.org</a> 下载并安装</li>
+                    <li><strong>获取 API Key</strong>：访问 <a href="https://kie.ai/api-key" target="_blank">Nano Banana Pro</a> 注册并获取</li>
+                    <li><strong>配置环境</strong>：在 backend 文件夹创建 .env 文件，输入 API Key</li>
+                    <li><strong>启动服务</strong>：运行 backend/app.js</li>
+                    <li><strong>生成小报</strong>：访问 http://localhost:3000 开始创作</li>
+                </ol>
+            </div>
+
+            <div class="note">
+                <strong>💡 提示：</strong> 本页面展示了所有可用的主题词汇。配置好服务后，可以选择任意主题生成包含这些词汇的精美识字小报！
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>powered by Nano Banana Pro AI | 专为儿童教育设计</p>
+        </div>
+    </div>
+
+    <script>
+        // 主题词汇数据
+        const themes = {
+            '超市': {
+                icon: '🛒',
+                words: [
+                    { chinese: '收银员', pinyin: 'shōu yín yuán' },
+                    { chinese: '货架', pinyin: 'huò jià' },
+                    { chinese: '购物车', pinyin: 'gòu wù chē' },
+                    { chinese: '苹果', pinyin: 'píng guǒ' },
+                    { chinese: '牛奶', pinyin: 'niú nǎi' },
+                    { chinese: '面包', pinyin: 'miàn bāo' },
+                    { chinese: '鸡蛋', pinyin: 'jī dàn' },
+                    { chinese: '水果', pinyin: 'shuǐ guǒ' },
+                    { chinese: '蔬菜', pinyin: 'shū cài' },
+                    { chinese: '电话', pinyin: 'diàn huà' }
+                ]
+            },
+            '医院': {
+                icon: '🏥',
+                words: [
+                    { chinese: '医生', pinyin: 'yī shēng' },
+                    { chinese: '护士', pinyin: 'hù shi' },
+                    { chinese: '病床', pinyin: 'bìng chuáng' },
+                    { chinese: '体温计', pinyin: 'tǐ wēn jì' },
+                    { chinese: '口罩', pinyin: 'kǒu zhào' },
+                    { chinese: '药', pinyin: 'yào' },
+                    { chinese: '病房', pinyin: 'bìng fáng' },
+                    { chinese: '手术室', pinyin: 'shǒu shù shì' },
+                    { chinese: '病历', pinyin: 'bìng lì' },
+                    { chinese: '针筒', pinyin: 'zhēn tǒng' }
+                ]
+            },
+            '公园': {
+                icon: '🌳',
+                words: [
+                    { chinese: '花坛', pinyin: 'huā tán' },
+                    { chinese: '秋千', pinyin: 'qiū qiān' },
+                    { chinese: '跷跷板', pinyin: 'qiāo qiāo bǎn' },
+                    { chinese: '长椅', pinyin: 'cháng yǐ' },
+                    { chinese: '花朵', pinyin: 'huā duǒ' },
+                    { chinese: '树木', pinyin: 'shù mù' },
+                    { chinese: '小鸟', pinyin: 'xiǎo niǎo' },
+                    { chinese: '蝴蝶', pinyin: 'hú dié' },
+                    { chinese: '草地', pinyin: 'cǎo dì' },
+                    { chinese: '小路', pinyin: 'xiǎo lù' }
+                ]
+            },
+            '学校': {
+                icon: '🏫',
+                words: [
+                    { chinese: '老师', pinyin: 'lǎo shī' },
+                    { chinese: '学生', pinyin: 'xué shēng' },
+                    { chinese: '教室', pinyin: 'jiào shì' },
+                    { chinese: '黑板', pinyin: 'hēi bǎn' },
+                    { chinese: '课桌', pinyin: 'kè zhuō' },
+                    { chinese: '书本', pinyin: 'shū běn' },
+                    { chinese: '铅笔', pinyin: 'qiān bǐ' },
+                    { chinese: '橡皮', pinyin: 'xiàng pí' },
+                    { chinese: '书包', pinyin: 'shū bāo' },
+                    { chinese: '操场', pinyin: 'cāo chǎng' }
+                ]
+            },
+            '动物园': {
+                icon: '🐾',
+                words: [
+                    { chinese: '猴子', pinyin: 'hóu zi' },
+                    { chinese: '大象', pinyin: 'dà xiàng' },
+                    { chinese: '老虎', pinyin: 'lǎo hǔ' },
+                    { chinese: '熊猫', pinyin: 'xióng māo' },
+                    { chinese: '长颈鹿', pinyin: 'cháng jǐng lù' },
+                    { chinese: '狮子', pinyin: 'shī zi' },
+                    { chinese: '孔雀', pinyin: 'kǒng què' },
+                    { chinese: '企鹅', pinyin: 'qǐ é' },
+                    { chinese: '海豚', pinyin: 'hǎi tún' },
+                    { chinese: '笼子', pinyin: 'lóng zi' }
+                ]
+            },
+            '家': {
+                icon: '🏠',
+                words: [
+                    { chinese: '爸爸', pinyin: 'bà ba' },
+                    { chinese: '妈妈', pinyin: 'mā ma' },
+                    { chinese: '沙发', pinyin: 'shū fā' },
+                    { chinese: '电视', pinyin: 'diàn shì' },
+                    { chinese: '床', pinyin: 'chuáng' },
+                    { chinese: '桌子', pinyin: 'zhuō zi' },
+                    { chinese: '椅子', pinyin: 'yǐ zi' },
+                    { chinese: '冰箱', pinyin: 'bīng xiāng' },
+                    { chinese: '门', pinyin: 'mén' },
+                    { chinese: '窗户', pinyin: 'chuāng hù' }
+                ]
+            },
+            '餐厅': {
+                icon: '🍽️',
+                words: [
+                    { chinese: '服务员', pinyin: 'fú wù yuán' },
+                    { chinese: '厨师', pinyin: 'chú shī' },
+                    { chinese: '餐桌', pinyin: 'cān zhuō' },
+                    { chinese: '菜单', pinyin: 'cài dān' },
+                    { chinese: '米饭', pinyin: 'mǐ fàn' },
+                    { chinese: '面条', pinyin: 'miàn tiáo' },
+                    { chinese: '汤', pinyin: 'tāng' },
+                    { chinese: '碗', pinyin: 'wǎn' },
+                    { chinese: '筷子', pinyin: 'kuài zi' },
+                    { chinese: '杯子', pinyin: 'bēi zi' }
+                ]
+            },
+            '交通': {
+                icon: '🚗',
+                words: [
+                    { chinese: '汽车', pinyin: 'qì chē' },
+                    { chinese: '公交车', pinyin: 'gōng jiāo chē' },
+                    { chinese: '出租车', pinyin: 'chū zū chē' },
+                    { chinese: '地铁', pinyin: 'dì tiě' },
+                    { chinese: '火车', pinyin: 'huǒ chē' },
+                    { chinese: '飞机', pinyin: 'fēi jī' },
+                    { chinese: '自行车', pinyin: 'zì xíng chē' },
+                    { chinese: '轮船', pinyin: 'lún chuán' },
+                    { chinese: '交通灯', pinyin: 'jiāo tóng dēng' },
+                    { chinese: '马路', pinyin: 'mǎ lù' }
+                ]
+            },
+            '海洋': {
+                icon: '🌊',
+                words: [
+                    { chinese: '海豚', pinyin: 'hǎi tún' },
+                    { chinese: '鲸鱼', pinyin: 'jīng yú' },
+                    { chinese: '海龟', pinyin: 'hǎi guī' },
+                    { chinese: '鲨鱼', pinyin: 'shā yú' },
+                    { chinese: '珊瑚', pinyin: 'shān hú' },
+                    { chinese: '海星', pinyin: 'hǎi xīng' },
+                    { chinese: '贝壳', pinyin: 'bèi ké' },
+                    { chinese: '海草', pinyin: 'hǎi zǎo' },
+                    { chinese: '沙滩', pinyin: 'shā tān' },
+                    { chinese: '海浪', pinyin: 'hǎi làng' }
+                ]
+            },
+            '农场': {
+                icon: '🚜',
+                words: [
+                    { chinese: '农民', pinyin: 'nóng mín' },
+                    { chinese: '拖拉机', pinyin: 'tuō lā jī' },
+                    { chinese: '稻田', pinyin: 'dào tián' },
+                    { chinese: '麦子', pinyin: 'mài zi' },
+                    { chinese: '蔬菜', pinyin: 'shū cài' },
+                    { chinese: '水果', pinyin: 'shuǐ guǒ' },
+                    { chinese: '奶牛', pinyin: 'nǎi niú' },
+                    { chinese: '鸡蛋', pinyin: 'jī dàn' },
+                    { chinese: '谷仓', pinyin: 'gǔ cāng' },
+                    { chinese: '水井', pinyin: 'shuǐ jǐng' }
+                ]
+            },
+            '图书馆': {
+                icon: '📚',
+                words: [
+                    { chinese: '图书', pinyin: 'tú shū' },
+                    { chinese: '书架', pinyin: 'shū jià' },
+                    { chinese: '管理员', pinyin: 'guǎn lǐ yuán' },
+                    { chinese: '阅览室', pinyin: 'yuè lǎn shì' },
+                    { chinese: '小说', pinyin: 'xiǎo shuō' },
+                    { chinese: '杂志', pinyin: 'zá zhì' },
+                    { chinese: '报纸', pinyin: 'bào zhǐ' },
+                    { chinese: '电脑', pinyin: 'diàn nǎo' },
+                    { chinese: '椅子', pinyin: 'yǐ zi' },
+                    { chinese: '安静', pinyin: 'ān jìng' }
+                ]
+            }
+        };
+
+        // 生成主题卡片
+        function generateThemeCards() {
+            const themeGrid = document.getElementById('themeGrid');
+
+            for (const [themeName, themeData] of Object.entries(themes)) {
+                const card = document.createElement('div');
+                card.className = 'theme-card';
+
+                const wordList = themeData.words.map(word =>
+                    `<li><span class="chinese">${word.chinese}</span><span class="pinyin">${word.pinyin}</span></li>`
+                ).join('');
+
+                card.innerHTML = `
+                    <div class="theme-icon">${themeData.icon}</div>
+                    <div class="theme-title">${themeName}</div>
+                    <ul class="word-list">
+                        ${wordList}
+                    </ul>
+                `;
+
+                themeGrid.appendChild(card);
+            }
+        }
+
+        // 页面加载时生成卡片
+        window.addEventListener('load', generateThemeCards);
+    </script>
+</body>
+</html>
